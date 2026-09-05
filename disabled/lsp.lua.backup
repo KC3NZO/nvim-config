@@ -1,0 +1,43 @@
+return {
+    "neovim/nvim-lspconfig",
+    event = { "BufReadPre", "BufNewFile" },
+    dependencies = {
+        "williamboman/mason.nvim",
+        "williamboman/mason-lspconfig.nvim",
+    },
+    opts = {
+        servers = {
+            "intelephense", -- فعلا فقط PHP را باز گذاشتیم تا رم درگیر نشود
+            "lua_ls",
+            "tsgo",
+            -- "jsonls",
+            -- "yamlls",
+            -- "dockerls",
+            "html",
+            "cssls",
+            -- "tailwindcss",
+            -- "pyright",
+            -- "rust_analyzer",
+        },
+    },
+    config = function(_, opts)
+        -- راه‌اندازی Mason با ظاهر مرتب
+        require("mason").setup({ ui = { border = "rounded" } })
+        -- راه‌اندازی پل ارتباطی Mason و LSP
+        require("mason-lspconfig").setup({
+            ensure_installed = opts.servers,
+            handlers = {
+                function(server_name)
+                    local server_opts = {}
+                    -- تلاش برای خواندن کانفیگ مجزای شما از مسیر lua/lsps/
+                    local require_ok, custom_opts = pcall(require, "lsps." .. server_name)
+                    if require_ok then
+                        server_opts = custom_opts
+                    end
+                    -- متصل کردن سرور
+                    require("lspconfig")[server_name].setup(server_opts)
+                end,
+            },
+        })
+    end,
+}
