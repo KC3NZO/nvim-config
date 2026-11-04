@@ -79,6 +79,27 @@ return {
 			local require_ok, custom_opts = pcall(require, "lsps." .. server_name)
 			custom_opts = require_ok and custom_opts or {}
 
+			-- Fix PHPantom incremental sync
+			if server_name == "phpantom_lsp" then
+				custom_opts.handlers = vim.tbl_deep_extend("force", custom_opts.handlers or {}, {
+					["workspace/diagnostic/refresh"] = function(err, result, ctx)
+						local response = vim.lsp.diagnostic.on_refresh(err, result, ctx)
+
+						if not err then
+							local client = vim.lsp.get_client_by_id(ctx.client_id)
+
+							for bufnr in pairs(client and client.attached_buffers or {}) do
+								if vim.api.nvim_buf_is_loaded(bufnr) then
+									vim.lsp.diagnostic._refresh(bufnr, ctx.client_id)
+								end
+							end
+						end
+
+						return response
+					end,
+				})
+			end
+
 			if custom_opts.enabled ~= false then
 				custom_opts.capabilities = vim.tbl_deep_extend("force", capabilities, custom_opts.capabilities or {})
 
