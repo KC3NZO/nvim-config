@@ -16,7 +16,7 @@ return {
 			"cssls",
 			"dockerls",
 			"jsonls",
-			"pyright",
+			"ty",
 		},
 		tools = {
 			"mago",
