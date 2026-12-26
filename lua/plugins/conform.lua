@@ -54,6 +54,7 @@ return {
 			css = { "oxfmt" },
 			scss = { "oxfmt" },
 			less = { "oxfmt" },
+			python = { "ruff_format" },
 		},
 		formatters = {
 			-- Both read their config from the working directory

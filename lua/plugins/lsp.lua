@@ -24,6 +24,7 @@ return {
 			"pint",
 			"oxfmt",
 			"php-cs-fixer",
+			"ruff",
 			"yq", -- Mason reads our own registry in mason/ with it
 		},
 	},
