@@ -21,10 +21,12 @@ return {
 			harpoon.ui:toggle_quick_menu(harpoon:list())
 		end, { desc = "Harpoon Quick Menu" })
 
-		for i = 0, 9 do
-			keymap("n", "<leader>h" .. i, function()
-				harpoon:list():select(i)
-			end, { desc = "Harpoon to File " .. i })
+		-- 0 is the tenth file, like the 0 key on the number row
+		for key = 0, 9 do
+			local idx = key == 0 and 10 or key
+			keymap("n", "<leader>h" .. key, function()
+				harpoon:list():select(idx)
+			end, { desc = "Harpoon to File " .. idx })
 		end
 
 		keymap("n", "<C-S-P>", function()
@@ -35,31 +37,39 @@ return {
 			harpoon:list():next()
 		end, { desc = "Harpoon Next" })
 
-		--- سلام دنیای
+		-- Harpoon's own remove functions leave a gap in the list. Rebuilding it without
+		-- the item closes the gap and keeps the length right, as saving the quick menu does.
+		local function remove_at(idx)
+			local list = harpoon:list()
+			local remaining = {}
+
+			for i, value in ipairs(list:display()) do
+				if i ~= idx and value ~= "" then
+					table.insert(remaining, value)
+				end
+			end
+
+			list:resolve_displayed(remaining, #remaining)
+		end
 
 		-- حذف فایل جاری از لیست harpoon
-		vim.keymap.set("n", "<leader>hr", function()
+		keymap("n", "<leader>hr", function()
 			local list = harpoon:list()
-			-- استفاده از expand خیلی سریع‌تر و تمیزتر از ترکیب api و fnamemodify است
 			local current_file = vim.fn.expand("%:p")
 
 			if current_file == "" then
 				return
 			end
 
-			local items = list.items
-			for i = 1, #items do
-				local item = items[i]
-				-- بررسی وجود آیتم و تبدیل مقدار هارپون به مسیر مطلق برای مقایسه دقیق
+			for i = 1, list:length() do
+				local item = list:get(i)
 				if item and vim.fn.fnamemodify(item.value, ":p") == current_file then
-					-- حذف بهینه‌ی آیتم در سطح زبان C بدون گذاشتن حفره nil
-					-- خود table.remove بقیه آیتم‌ها رو شیفت میده و طول تیبل رو درست می‌کنه
-					table.remove(items, i)
+					remove_at(i)
 					return
 				end
 			end
 
-			print("File couldn't found in Harpoon list")
+			vim.notify("This file is not in the Harpoon list", vim.log.levels.WARN)
 		end, { desc = "Harpoon Remove Current Buffer" })
 
 		-- ریست کامل لیست harpoon
@@ -94,13 +104,48 @@ return {
 
 			local harpoon_files = harpoon:list()
 			local items = {}
-			for i, item in ipairs(harpoon_files.items) do
-				table.insert(items, {
-					idx = i,
-					file = item.value,
-					text = string.format("%d: %s", i, item.value),
-					pos = item.context and { item.context.row or 1, item.context.col or 0 } or nil,
-				})
+			local list_actions = {}
+			local list_keys = {
+				["r"] = "remove_item",
+				["R"] = "reset_list",
+				["<Tab>"] = false, -- غیرفعال کردن select چندتایی
+				["<S-Tab>"] = false,
+			}
+
+			for i = 1, harpoon_files:length() do
+				local item = harpoon_files:get(i)
+				if item then
+					table.insert(items, {
+						idx = i,
+						file = item.value,
+						text = string.format("%d: %s", i, item.value),
+						pos = item.context and { item.context.row or 1, item.context.col or 0 } or nil,
+					})
+				end
+			end
+
+			for key = 0, 9 do
+				list_actions["jump_" .. key] = function(picker)
+					jump_to_idx(picker, key == 0 and 10 or key)
+				end
+				list_keys["h" .. key] = "jump_" .. key
+			end
+
+			function list_actions.remove_item(picker, item)
+				if not item then
+					return
+				end
+				remove_at(item.idx)
+				picker:close()
+				harpoon_picker = nil
+				toggle_harpoon_with_snacks() -- رفرش با لیست جدید
+			end
+
+			function list_actions.reset_list(picker)
+				harpoon:list():clear()
+				picker:close()
+				harpoon_picker = nil
+				toggle_harpoon_with_snacks() -- رفرش با لیست خالی
 			end
 
 			harpoon_picker = Snacks.picker.pick({
@@ -141,70 +186,8 @@ return {
 					-- 	},
 					-- },
 				},
-				actions = {
-					jump_1 = function(picker)
-						jump_to_idx(picker, 1)
-					end,
-					jump_2 = function(picker)
-						jump_to_idx(picker, 2)
-					end,
-					jump_3 = function(picker)
-						jump_to_idx(picker, 3)
-					end,
-					jump_4 = function(picker)
-						jump_to_idx(picker, 4)
-					end,
-					jump_5 = function(picker)
-						jump_to_idx(picker, 5)
-					end,
-					jump_6 = function(picker)
-						jump_to_idx(picker, 6)
-					end,
-					jump_7 = function(picker)
-						jump_to_idx(picker, 7)
-					end,
-					jump_8 = function(picker)
-						jump_to_idx(picker, 8)
-					end,
-					jump_9 = function(picker)
-						jump_to_idx(picker, 9)
-					end,
-					jump_0 = function(picker)
-						jump_to_idx(picker, 0)
-					end,
-					remove_item = function(picker, item)
-						harpoon:list():remove_at(item.idx)
-						picker:close()
-						harpoon_picker = nil
-						toggle_harpoon_with_snacks() -- رفرش با لیست جدید
-					end,
-					reset_list = function(picker)
-						harpoon:list():clear()
-						picker:close()
-						harpoon_picker = nil
-						toggle_harpoon_with_snacks() -- رفرش با لیست خالی
-					end,
-				},
-				win = {
-					list = {
-						keys = {
-							["h0"] = "jump_0",
-							["h1"] = "jump_1",
-							["h2"] = "jump_2",
-							["h3"] = "jump_3",
-							["h4"] = "jump_4",
-							["h5"] = "jump_5",
-							["h6"] = "jump_6",
-							["h7"] = "jump_7",
-							["h8"] = "jump_8",
-							["h9"] = "jump_9",
-							["r"] = "remove_item",
-							["R"] = "reset_list",
-							["<Tab>"] = false, -- غیرفعال کردن select چندتایی
-							["<S-Tab>"] = false,
-						},
-					},
-				},
+				actions = list_actions,
+				win = { list = { keys = list_keys } },
 				format = function(item, picker)
 					local ret = Snacks.picker.format.file(item, picker)
 					local idx_text = Snacks.picker.util.align(tostring(item.idx), 2)
@@ -212,6 +195,9 @@ return {
 					return ret
 				end,
 				confirm = function(picker, item)
+					if not item then
+						return
+					end
 					picker:close()
 					harpoon_picker = nil
 					harpoon:list():select(item.idx)
