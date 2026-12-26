@@ -30,7 +30,17 @@ return {
 	---@type snacks.config
 	opts = {
 		bigfile = { enabled = true },
-		dashboard = { enabled = true },
+		dashboard = {
+			enabled = true,
+			sections = {
+				function(dashboard)
+					return require("customizations.snacks.dashboard.ronin").section(dashboard)
+				end,
+				{ section = "header" },
+				{ section = "keys", gap = 1, padding = 1 },
+				{ section = "startup" },
+			},
+		},
 		explorer = { enabled = true, trash = true, replace_netrw = true },
 		indent = {
 			enabled = true,
@@ -890,6 +900,8 @@ return {
 		},
 	},
 	init = function()
+		require("customizations.snacks.dashboard.page").setup()
+
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "VeryLazy",
 			callback = function()
