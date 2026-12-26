@@ -12,7 +12,7 @@ return {
 		servers = {
 			"phpantom_lsp",
 			"lua_ls",
-			"vtsls",
+			"tsrs",
 			"html",
 			"cssls",
 			"dockerls",

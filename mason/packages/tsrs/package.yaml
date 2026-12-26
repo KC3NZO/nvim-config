@@ -1,0 +1,20 @@
+---
+name: tsrs
+description: Rust port of the TypeScript 7 compiler and language server.
+homepage: https://github.com/oxc-project/tsrs
+licenses:
+  - Apache-2.0
+languages:
+  - TypeScript
+  - JavaScript
+categories:
+  - LSP
+source:
+  id: pkg:generic/tsrs@7.1.0
+  download:
+    files:
+      tsrs.tar.gz: https://registry.npmjs.org/@tsrs/linux-x64-gnu/-/linux-x64-gnu-{{version}}.tgz
+bin:
+  tsrs: package/tsrs
+neovim:
+  lspconfig: tsrs
