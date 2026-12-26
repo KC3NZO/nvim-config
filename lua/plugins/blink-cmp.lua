@@ -3,8 +3,13 @@ return {
 	event = "InsertEnter",
 	version = "1.*",
 	dependencies = {
-		"rafamadriz/friendly-snippets",
-		"L3MON4D3/LuaSnip",
+		{
+			"L3MON4D3/LuaSnip",
+			dependencies = { "rafamadriz/friendly-snippets" },
+			config = function()
+				require("luasnip.loaders.from_vscode").lazy_load()
+			end,
+		},
 	},
 	opts = {
 		-- <leader>ce and <leader>ca turn completion and its auto-trigger on and off, see snacks.lua
@@ -53,8 +58,4 @@ return {
 			default = { "lsp", "snippets", "buffer", "path" },
 		},
 	},
-	config = function(_, opts)
-		require("luasnip.loaders.from_vscode").lazy_load()
-		require("blink.cmp").setup(opts)
-	end,
 }
