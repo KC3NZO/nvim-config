@@ -6,12 +6,17 @@ return {
 	-- ~/.config/phpantom_lsp/.phpantom.toml
 	-- https://github.com/PHPantom-dev/phpantom_lsp/blob/main/docs/configuration.md
 	init_options = {
-		-- Needs PHPantom 1.0.0 or newer. Older versions ignore it
+		-- Needs PHPantom 1.0.0 or newer. Older versions ignore it and always send every hint
 		inlayHints = {
-			parameterNames = false,
-			closureTypes = false,
+			parameterNames = true,
+			closureTypes = true,
 		},
 	},
+
+	-- Show the hints right away. <leader>uh still turns them off for one file
+	on_attach = function(_, bufnr)
+		vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
+	end,
 
 	handlers = {
 		-- Fix PHPantom incremental sync: also refresh the buffers that Neovim's handler skips.
