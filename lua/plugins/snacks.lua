@@ -145,8 +145,6 @@ return {
 				smart = {
 					prompt = " 󱡴 ",
 					title = "Smart Find",
-					ui_select = true,
-					multi = { "files" },
 				},
 				select = {
 					prompt = "  ",
