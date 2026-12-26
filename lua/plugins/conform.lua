@@ -6,7 +6,13 @@ return {
 		{
 			"<leader>F",
 			function()
-				require("conform").format({ async = true, lsp_format = "fallback" })
+				local bufnr = vim.api.nvim_get_current_buf()
+				vim.b[bufnr].conform_formatting = true -- shown in the statusline
+				require("conform").format({ bufnr = bufnr, async = true, lsp_format = "fallback" }, function()
+					if vim.api.nvim_buf_is_valid(bufnr) then
+						vim.b[bufnr].conform_formatting = false
+					end
+				end)
 			end,
 			mode = "",
 			desc = "Format buffer",
@@ -14,7 +20,6 @@ return {
 	},
 	---@type conform.setupOpts
 	opts = {
-		log_level = vim.log.levels.DEBUG,
 		formatters_by_ft = {
 			lua = { "stylua" },
 			php = { "mago_format" },
@@ -47,17 +52,5 @@ return {
 		format_on_save = function()
 			return { timeout_ms = 10000, lsp_format = "fallback" }
 		end,
-		format_after_save = function(bufnr)
-			vim.b[bufnr].conform_formatting = true
-			return { lsp_format = "fallback" }
-		end,
 	},
-	init = function()
-		vim.api.nvim_create_autocmd("User", {
-			pattern = "ConformFormatPost",
-			callback = function(args)
-				vim.b[args.buf].conform_formatting = false
-			end,
-		})
-	end,
 }
