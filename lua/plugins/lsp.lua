@@ -10,10 +10,8 @@ return {
 	},
 	opts = {
 		servers = {
-			-- "intelephense",
 			"phpantom_lsp",
 			"lua_ls",
-			-- "tsgo",
 			"vtsls",
 			"html",
 			"cssls",
