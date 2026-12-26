@@ -11,7 +11,7 @@ Turn the working tree into a short series of commits, each holding **one logical
 
 Run `git status --short`, `git diff`, `git diff --staged` and `git log --oneline -10`. Read untracked files too, since `git diff` leaves them out.
 
-- **Branch:** if the project has a branching rule and this work needs its own branch, create it before committing.
+- **Branch:** check the current branch against the project's branching rule. If it's `main` and the exception doesn't clearly apply, create a branch before committing.
 - **Already staged:** the user chose those files on purpose. Commit them as their own group, unless they asked for everything to be regrouped.
 - **Leave out:** secrets, credentials, `.env` files, debug leftovers and build output. Tell the user what was left out and why.
 - **Unknown changes:** if a change isn't from this session and its purpose isn't clear from the diff, ask about it instead of inventing a reason.
