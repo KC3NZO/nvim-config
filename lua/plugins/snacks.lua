@@ -11,6 +11,13 @@ local excludedirs = {
 	"node_modules",
 }
 
+-- Loaded on first use, because snacks.nvim may not be available yet while lazy.nvim reads this file
+local function explorer_action(name)
+	return function(...)
+		return require("customizations.snacks.picker.explorer.actions")[name](...)
+	end
+end
+
 local borderless = { " ", " ", " ", " ", " ", " ", " ", " " }
 
 return {
@@ -79,9 +86,9 @@ return {
 					prompt = " 󰙅 ",
 					title = "Explorer",
 					actions = {
-						explorer_del = require("customizations.snacks.picker.explorer.actions").explorer_del,
-						explorer_add = require("customizations.snacks.picker.explorer.actions").explorer_add,
-						explorer_copy = require("customizations.snacks.picker.explorer.actions").explorer_copy,
+						explorer_del = explorer_action("explorer_del"),
+						explorer_add = explorer_action("explorer_add"),
+						explorer_copy = explorer_action("explorer_copy"),
 					},
 					layout = { preset = "default", preview = true },
 					jump = { close = true },

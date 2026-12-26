@@ -23,8 +23,8 @@ return {
 			"stylua",
 			"pint",
 			"oxfmt",
-			"phpstan",
 			"php-cs-fixer",
+			"yq", -- Mason reads our own registry in mason/ with it
 		},
 	},
 	config = function(_, opts)
@@ -45,20 +45,35 @@ return {
 			},
 		})
 
-		-- قبل از resolve کردن هر اسمی، مطمئن می‌شیم registry تازه‌ست.
-		-- این دقیقاً همون چیزیه که خود مستندات mason.nvim توصیه می‌کنه.
-		require("mason-registry").refresh(function()
-			require("mason-tool-installer").setup({
-				ensure_installed = opts.tools,
-				run_on_start = true,
-			})
+		local registry = require("mason-registry")
+
+		local function install_missing()
+			local installer = require("mason-tool-installer")
+			installer.setup({ ensure_installed = opts.tools })
+			-- run_on_start waits for VimEnter, which has already passed when this file loads
+			installer.check_install(false)
 
 			require("mason-lspconfig").setup({
 				ensure_installed = opts.servers,
 				-- Only our own list. Some formatters, like stylua, also have a language server
 				automatic_enable = opts.servers,
 			})
-		end)
+		end
+
+		-- قبل از resolve کردن هر اسمی، مطمئن می‌شیم registry تازه‌ست.
+		-- این دقیقاً همون چیزیه که خود مستندات mason.nvim توصیه می‌کنه.
+		registry.refresh(vim.schedule_wrap(function()
+			if not registry.has_package("yq") or registry.is_installed("yq") then
+				install_missing()
+				return
+			end
+
+			-- New machine: without yq, Mason can't see the packages in mason/ yet. The yq from apt
+			-- doesn't work, it's a different program with the same name.
+			registry.get_package("yq"):install({}, function()
+				registry.update(vim.schedule_wrap(install_missing))
+			end)
+		end))
 
 		-- The settings of each server are in after/lsp/<server>.lua
 		vim.lsp.enable(opts.servers)
