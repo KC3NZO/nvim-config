@@ -11,7 +11,6 @@ This is a personal Neovim configuration, written in Lua, that turns Neovim into 
 - `after/lsp/`: one file per language server with its custom settings, named after the server. Neovim loads them itself
 - `formatters/`: fallback formatter configs
 - `mason/`: local Mason registry with our own package recipes
-- `disabled/`: old configs kept for reference, never loaded
 
 ## Main parts
 
