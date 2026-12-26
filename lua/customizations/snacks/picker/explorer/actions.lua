@@ -22,8 +22,8 @@ function M.explorer_del(picker)
 		layout = { preset = "select" },
 
 		items = {
+			{ text = "Cancel", action = "cancel" }, -- first, so that <CR> alone never deletes
 			{ text = "Yes, delete", action = "delete" },
-			{ text = "Cancel", action = "cancel" },
 		},
 		format = "text",
 
@@ -46,7 +46,7 @@ function M.explorer_del(picker)
 
 			vim.schedule(function()
 				picker:focus()
-				picker:update()
+				Actions.update(picker)
 			end)
 		end,
 	})
@@ -80,7 +80,7 @@ function M.explorer_add(picker)
 		Tree:open(dir)
 		Tree:refresh(dir)
 
-		picker:update({ target = path })
+		Actions.update(picker, { target = path })
 	end)
 end
 
@@ -98,7 +98,7 @@ function M.explorer_copy(picker, item)
 		picker.list:set_selected() -- clear selection
 		Tree:refresh(dir)
 		Tree:open(dir)
-		picker:update({ target = dir })
+		Actions.update(picker, { target = dir })
 		return
 	end
 
@@ -117,7 +117,7 @@ function M.explorer_copy(picker, item)
 		end
 		Snacks.picker.util.copy_path(item.file, to)
 		Tree:refresh(vim.fs.dirname(to))
-		picker:update({ target = to })
+		Actions.update(picker, { target = to })
 	end)
 end
 
