@@ -1,6 +1,6 @@
 -- Map Loader
 vim.g.mapleader = " "
-vim.gmaplocalleader = " "
+vim.g.maplocalleader = " "
 
 -- Explorer
 vim.g.loaded_netrw = 1

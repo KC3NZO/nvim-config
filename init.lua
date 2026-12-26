@@ -1,6 +1,6 @@
 require("config.global")
+require("config.options") -- before the plugins, because they read options while loading
 require("config.lazy")
-require("config.options")
 require("config.keymaps")
 
 vim.api.nvim_create_autocmd("FileType", {
