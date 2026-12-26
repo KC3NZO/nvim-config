@@ -52,7 +52,6 @@ return {
 			list:resolve_displayed(remaining, #remaining)
 		end
 
-		-- حذف فایل جاری از لیست harpoon
 		keymap("n", "<leader>hr", function()
 			local list = harpoon:list()
 			local current_file = vim.fn.expand("%:p")
@@ -72,7 +71,6 @@ return {
 			vim.notify("This file is not in the Harpoon list", vim.log.levels.WARN)
 		end, { desc = "Harpoon Remove Current Buffer" })
 
-		-- ریست کامل لیست harpoon
 		keymap("n", "<leader>hR", function()
 			harpoon:list():clear()
 		end, { desc = "Harpoon Reset List" })
@@ -108,7 +106,7 @@ return {
 			local list_keys = {
 				["r"] = "remove_item",
 				["R"] = "reset_list",
-				["<Tab>"] = false, -- غیرفعال کردن select چندتایی
+				["<Tab>"] = false, -- no multi-select
 				["<S-Tab>"] = false,
 			}
 
@@ -124,6 +122,7 @@ return {
 				end
 			end
 
+			-- h1 to h9 and h0 jump to a file, like <leader>h1 does outside the picker
 			for key = 0, 9 do
 				list_actions["jump_" .. key] = function(picker)
 					jump_to_idx(picker, key == 0 and 10 or key)
@@ -138,14 +137,14 @@ return {
 				remove_at(item.idx)
 				picker:close()
 				harpoon_picker = nil
-				toggle_harpoon_with_snacks() -- رفرش با لیست جدید
+				toggle_harpoon_with_snacks() -- open it again with the new list
 			end
 
 			function list_actions.reset_list(picker)
 				harpoon:list():clear()
 				picker:close()
 				harpoon_picker = nil
-				toggle_harpoon_with_snacks() -- رفرش با لیست خالی
+				toggle_harpoon_with_snacks()
 			end
 
 			harpoon_picker = Snacks.picker.pick({
@@ -155,36 +154,6 @@ return {
 				focus = "list",
 				layout = {
 					preset = "vscode",
-					-- layout = {
-					-- 	box = "vertical",
-					-- 	backdrop = true,
-					-- 	width = 0.6,
-					-- 	height = 0.6, -- height کاهش‌یافته
-					-- 	border = "none",
-					-- 	{
-					-- 		win = "input",
-					-- 		height = 1,
-					-- 		title = "Hapoon",
-					-- 		title_pos = "left",
-					-- 		border = { " ", " ", " ", " ", " ", " ", " ", " " },
-					-- 	}, -- برگردوندن input، ولی بی‌ظاهر
-					-- 	{
-					-- 		box = "horizontal",
-					-- 		{
-					-- 			win = "list",
-					-- 			title = "Harpooned",
-					-- 			title_pos = "left",
-					-- 			border = { " ", " ", " ", " ", " ", " ", " ", " " },
-					-- 		},
-					-- 		{
-					-- 			win = "preview",
-					-- 			title = "Preview",
-					-- 			title_pos = "left",
-					-- 			border = { " ", " ", " ", " ", " ", " ", " ", " " },
-					-- 			width = 0.5,
-					-- 		},
-					-- 	},
-					-- },
 				},
 				actions = list_actions,
 				win = { list = { keys = list_keys } },

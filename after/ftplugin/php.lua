@@ -1,4 +1,0 @@
--- vim.schedule(function()
--- 	vim.bo.indentexpr = ""
--- 	vim.cmd("runtime! indent/php.vim")
--- end)

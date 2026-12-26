@@ -1,7 +1,6 @@
 return {
 	"folke/noice.nvim",
 	event = "VeryLazy",
-	-- enabled = false,
 	dependencies = { "MunifTanjim/nui.nvim" },
 	opts = {
 		---@type NoiceConfigViews
@@ -40,7 +39,6 @@ return {
 		},
 		cmdline = {
 			enabled = true,
-			-- view = "cmdline_popup", -- همون floating input که می‌خوای
 			format = {
 				cmdline = {
 					icon = "",
@@ -56,8 +54,9 @@ return {
 		},
 		lsp = {
 			progress = {
-				enabled = false,
+				enabled = false, -- lualine shows it
 			},
+			-- Use Treesitter to highlight the markdown in hover docs and signature help
 			override = {
 				["vim.lsp.util.convert_input_to_markdown_lines"] = true,
 				["vim.lsp.util.stylize_markdown"] = true,
@@ -71,18 +70,15 @@ return {
 			lsp_doc_border = false, -- add a border to hover docs and signature help
 		},
 
-		-- popupmenu رو خاموش کن چون blink.cmp خودش هندل می‌کنه
-		-- popupmenu = { enabled = false },
 		messages = { enabled = true },
-		-- اگه فقط cmdline float رو می‌خوای و بقیه‌ی UI رو دست نمی‌زنی:
-		-- routes = {} یا presets رو خالی بذار
 		routes = {
+			-- The output of :! commands
 			{
 				filter = {
 					event = "msg_show",
 					kind = { "shell_out", "shell_err" },
 				},
-				view = "popup", -- Options: "popup" (floating window) or "split" (bottom split window)
+				view = "popup", -- or "split" for a window at the bottom
 				opts = {
 					title = "  Shell Output ",
 					border = {

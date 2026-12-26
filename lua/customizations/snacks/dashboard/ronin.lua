@@ -43,7 +43,7 @@ local function draw_row(buf, line, row)
 		end
 		vim.api.nvim_buf_set_extmark(buf, ns, line, vim.str_byteindex(text, "utf-32", start - 1), {
 			end_col = vim.str_byteindex(text, "utf-32", stop),
-			hl_group = "DashboardRonin" .. (color - 96),
+			hl_group = "DashboardRonin" .. (color - 96), -- "a" is byte 97, so it means color 1
 		})
 		start = stop + 1
 	end

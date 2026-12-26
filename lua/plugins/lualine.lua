@@ -24,8 +24,8 @@ local function show_formatter()
 	return "󰉼 " .. label
 end
 
--- lsp progress: اسم کلاینت‌های LSP (بدون formatterهایی که conform هم نشونشون میده)
--- + وقتی کاری در جریانه spinner و در صورت وجود درصد کنارش میاد.
+-- Shows the names of the language servers, plus a spinner and the percentage (if the server
+-- sends one) while they work. Formatters are left out, because show_formatter lists them.
 local lsp_progress = {
 	spinner_frames = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" },
 	work_by_client = {},
@@ -55,7 +55,6 @@ vim.api.nvim_create_autocmd("LspProgress", {
 })
 
 local function show_lsp_progress()
-	-- ست اسم فرمترهای همین بافر، برای فیلتر کردن کلاینت‌های تکراری
 	local formatter_names = {}
 	local ok, formatters = pcall(function()
 		return require("conform").list_formatters(0)
@@ -99,9 +98,11 @@ local function show_lsp_progress()
 
 	local hrtime = (vim.uv or vim.loop).hrtime
 	local frames = lsp_progress.spinner_frames
+	-- The next frame every 80 ms
 	local spinner = frames[math.floor(hrtime() / (1e6 * 80)) % #frames + 1]
 
 	if percent then
+		-- %%%% becomes %% here, which the statusline shows as a single %
 		return string.format(" %s %s %d%%%%", label, spinner, percent)
 	end
 
@@ -113,9 +114,8 @@ return {
 	dependencies = { "nvim-tree/nvim-web-devicons" },
 	opts = {
 		options = {
-			-- theme = "tokyonight-storm",
 			globalstatus = true,
-			refresh = { statusline = 50 },
+			refresh = { statusline = 50 }, -- often enough for the spinner
 		},
 		sections = {
 			lualine_a = { "mode" },
@@ -123,7 +123,7 @@ return {
 			lualine_c = { { "filename", cond = bufonly } },
 			lualine_x = {
 				{
-					"%S",
+					"%S", -- the keys typed so far, see 'showcmdloc'
 					color = { fg = "#ff9e64", gui = "bold" },
 				},
 				{

@@ -1,3 +1,6 @@
+-- Our versions of three Snacks explorer actions. They are based on the originals in
+-- snacks/explorer/actions.lua, so compare them after a big Snacks update.
+
 local M = {}
 
 local Snacks = require("snacks")
@@ -6,6 +9,7 @@ local Tree = require("snacks.explorer.tree")
 
 local uv = vim.uv or vim.loop
 
+-- Asks in a picker instead of the default confirm prompt
 ---@param picker snacks.Picker
 function M.explorer_del(picker)
 	local paths = vim.tbl_map(Snacks.picker.util.path, picker:selected({ fallback = true }))
@@ -84,6 +88,8 @@ function M.explorer_add(picker)
 	end)
 end
 
+-- Copies the selected files into the current directory. With nothing selected, it asks for a
+-- new name and copies the file under the cursor.
 ---@param picker snacks.Picker
 function M.explorer_copy(picker, item)
 	if not item then
@@ -91,7 +97,6 @@ function M.explorer_copy(picker, item)
 	end
 	---@type string[]
 	local paths = vim.tbl_map(Snacks.picker.util.path, picker:selected())
-	-- Copy selection
 	if #paths > 0 then
 		local dir = picker:dir()
 		Snacks.picker.util.copy(paths, dir)

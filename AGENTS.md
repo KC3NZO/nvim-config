@@ -9,7 +9,6 @@ This is a personal Neovim configuration, written in Lua, that turns Neovim into 
 - `lua/plugins/`: one file per plugin, loaded automatically by lazy.nvim
 - `lua/customizations/`: custom code that extends plugins
 - `after/lsp/`: one file per language server with its custom settings, named after the server. Neovim loads them itself
-- `after/ftplugin/`: settings for specific filetypes
 - `formatters/`: fallback formatter configs
 - `mason/`: local Mason registry with our own package recipes
 - `disabled/`: old configs kept for reference, never loaded

@@ -68,6 +68,7 @@ return {
 					return vim.fs.root(ctx.dirname, "pint.json") or vim.fs.root(ctx.dirname, "composer.json")
 				end,
 			},
+			-- Use our own config when the project doesn't have one
 			oxfmt = {
 				prepend_args = function(_, ctx)
 					local has_local =

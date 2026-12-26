@@ -6,11 +6,10 @@ require("config.keymaps")
 vim.api.nvim_create_autocmd("FileType", {
 	pattern = "php",
 	callback = function()
-		-- روشن کردن مجدد تو‌رفتگی پایه مخصوص فایل‌های PHP
+		-- Turn the basic indentation back on for PHP files
 		vim.opt_local.autoindent = true
 
-		-- این گزینه هم برای محکم‌کاری است تا اگر موتور پیچیده Neovim
-		-- خراب شد، حداقل تنظیمات پایه کار کند
+		-- A safety net: basic indentation still works if Neovim's own PHP indent fails
 		vim.opt_local.smartindent = true
 	end,
 })

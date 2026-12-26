@@ -1,4 +1,6 @@
 return {
+	-- Neovim turns file watching off on Linux. Without it, errors go stale when files change
+	-- outside the editor
 	capabilities = {
 		workspace = { didChangeWatchedFiles = { dynamicRegistration = true } },
 	},

@@ -1,3 +1,4 @@
+-- Hidden from the file and grep pickers
 local excludedirs = {
 	"/.git",
 	"/.github",
@@ -18,6 +19,7 @@ local function explorer_action(name)
 	end
 end
 
+-- Spaces instead of lines: keeps the padding and the title without a visible border
 local borderless = { " ", " ", " ", " ", " ", " ", " ", " " }
 
 return {
@@ -268,11 +270,11 @@ return {
 			enabled = true,
 			padding = true,
 			timeout = 3000,
+			-- The title on the left, the time and icon on the right, a line below them, then the message
 			style = function(buf, notif, ctx)
 				vim.api.nvim_buf_set_lines(buf, 0, 1, false, { "", "" })
 				vim.api.nvim_buf_set_lines(buf, 2, -1, false, vim.split(notif.msg, "\n"))
 
-				-- ردیف هدر - سمت چپ: فقط title
 				vim.api.nvim_buf_set_extmark(buf, ctx.ns, 0, 0, {
 					virt_text = { { "" }, { notif.title or "", ctx.hl.title } },
 					virt_text_win_col = 0,
@@ -320,7 +322,7 @@ return {
 		},
 	},
 	keys = {
-		-- Top Pickers & Explorer
+		-- Most used
 		{
 			"<leader>,",
 			function()
@@ -370,7 +372,7 @@ return {
 			end,
 			desc = "Smart Find Files",
 		},
-		-- find
+		-- Find
 		{
 			"<leader>f.",
 			function()
@@ -448,7 +450,7 @@ return {
 			end,
 			desc = "Delete All Buffers",
 		},
-		-- git
+		-- Git
 		{
 			"<leader>gb",
 			function()
@@ -498,7 +500,7 @@ return {
 			end,
 			desc = "Git Log File",
 		},
-		-- gh
+		-- GitHub
 		{
 			"<leader>gi",
 			function()
@@ -557,7 +559,7 @@ return {
 			desc = "Visual selection or word",
 			mode = { "n", "x" },
 		},
-		-- search
+		-- Search
 		{
 			'<leader>s"',
 			function()
@@ -858,7 +860,7 @@ return {
 			desc = "Toggle Terminal",
 		},
 		{
-			"<c-_>",
+			"<c-_>", -- what some terminals send for <C-/>
 			function()
 				Snacks.terminal()
 			end,
@@ -905,7 +907,7 @@ return {
 		vim.api.nvim_create_autocmd("User", {
 			pattern = "VeryLazy",
 			callback = function()
-				-- Setup some globals for debugging (lazy-loaded)
+				-- Global helpers for debugging: dd() inspects values, bt() shows a backtrace
 				_G.dd = function(...)
 					Snacks.debug.inspect(...)
 				end
@@ -913,7 +915,7 @@ return {
 					Snacks.debug.backtrace()
 				end
 
-				-- Override print to use snacks for `:=` command
+				-- Use dd() for the `:=` command too
 				if vim.fn.has("nvim-0.11") == 1 then
 					vim._print = function(_, ...)
 						dd(...)
@@ -922,6 +924,7 @@ return {
 					vim.print = _G.dd
 				end
 
+				-- Always get file icons from nvim-web-devicons
 				local snacks_util = require("snacks.util")
 				local orig_icon = snacks_util.icon
 				snacks_util.icon = function(name, cat, opts)
@@ -935,7 +938,7 @@ return {
 					return orig_icon(name, cat, opts)
 				end
 
-				-- Create some toggle mappings
+				-- Toggles
 				Snacks.toggle.option("spell", { name = "Spelling" }):map("<leader>us")
 				Snacks.toggle.option("wrap", { name = "Wrap" }):map("<leader>uw")
 				Snacks.toggle.option("relativenumber", { name = "Relative Number" }):map("<leader>uL")
@@ -951,8 +954,8 @@ return {
 				Snacks.toggle.inlay_hints():map("<leader>uh")
 				Snacks.toggle.indent():map("<leader>ug")
 				Snacks.toggle.dim():map("<leader>uD")
-				-- CMP
 
+				-- blink.cmp reads this table while it runs, so changes work right away
 				local blink_config = require("blink.cmp.config")
 				local trigger = blink_config.completion.trigger
 

@@ -61,8 +61,7 @@ return {
 			})
 		end
 
-		-- قبل از resolve کردن هر اسمی، مطمئن می‌شیم registry تازه‌ست.
-		-- این دقیقاً همون چیزیه که خود مستندات mason.nvim توصیه می‌کنه.
+		-- Refresh the registry before looking up any package, as the mason.nvim docs recommend
 		registry.refresh(vim.schedule_wrap(function()
 			if not registry.has_package("yq") or registry.is_installed("yq") then
 				install_missing()

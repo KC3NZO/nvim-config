@@ -1,4 +1,4 @@
--- Save File
+-- Saving
 vim.keymap.set({ "n", "i", "o" }, "<C-s>", function()
 	if vim.api.nvim_buf_get_name(0) ~= "" then
 		vim.cmd("w")
@@ -19,18 +19,18 @@ end, {
 	desc = "Save buffer",
 })
 
--- Deleting block
+-- Deleting in insert mode
 vim.keymap.set("i", "<C-d>", "<Del>", { noremap = true, silent = true, desc = "Alias of Delete" })
 vim.keymap.set("i", "<C-S-d>", "<C-\\><C-o>de", { noremap = true, silent = true, desc = "Delete word forward " })
 
--- Movine line normal mode
+-- Moving the current line
 vim.keymap.set("n", "<C-j>", ":m .+1<CR>==", { silent = true, desc = "Move the line down" })
 vim.keymap.set("n", "<C-k>", ":m .-2<CR>==", { silent = true, desc = "Move the line up" })
 
--- Movine selected lines
+-- Moving the selected lines
 vim.keymap.set("v", "<C-k>", ":m '<-2<CR>gv=gv", { silent = true, desc = "Move the selected lines up" })
 vim.keymap.set("v", "<C-j>", ":m '>+1<CR>gv=gv", { silent = true, desc = "Move the selected lines down" })
 
--- Global pasing and yanking
+-- System clipboard
 vim.keymap.set({ "n", "v" }, "<leader>Y", '"+y', { desc = "Yank to clipboard" })
 vim.keymap.set({ "n", "v" }, "<leader>P", '"+p', { desc = "Paste from clipboard" })
