@@ -713,11 +713,10 @@ return {
 			desc = "Goto Declaration",
 		},
 		{
-			"gr",
+			"grr", -- replaces Neovim's default. A plain "gr" would have to wait for grn, gra and the others
 			function()
 				Snacks.picker.lsp_references()
 			end,
-			-- nowait = true,
 			desc = "References",
 		},
 		{
