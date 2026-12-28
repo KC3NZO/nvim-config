@@ -75,6 +75,9 @@ return {
 			end)
 		end))
 
+		-- Show inlay hints in every file. <leader>uh turns them off and on everywhere
+		vim.lsp.inlay_hint.enable(true)
+
 		-- The settings of each server are in after/lsp/<server>.lua
 		vim.lsp.enable(opts.servers)
 	end,

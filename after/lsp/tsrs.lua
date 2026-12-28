@@ -16,8 +16,4 @@ return {
 			},
 		},
 	},
-	-- Show the hints right away. <leader>uh still turns them off for one file
-	on_attach = function(_, bufnr)
-		vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-	end,
 }

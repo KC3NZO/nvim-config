@@ -930,7 +930,19 @@ return {
 				Snacks.toggle
 					.option("background", { off = "light", on = "dark", name = "Dark Background" })
 					:map("<leader>ub")
-				Snacks.toggle.inlay_hints():map("<leader>uh")
+				-- Snacks' own inlay hints toggle only changes the current buffer, so new files would
+				-- show the hints again
+				Snacks.toggle
+					.new({
+						name = "Inlay Hints",
+						get = function()
+							return vim.lsp.inlay_hint.is_enabled()
+						end,
+						set = function(state)
+							vim.lsp.inlay_hint.enable(state)
+						end,
+					})
+					:map("<leader>uh")
 				Snacks.toggle.indent():map("<leader>ug")
 				Snacks.toggle.dim():map("<leader>uD")
 

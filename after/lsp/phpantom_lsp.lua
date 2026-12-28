@@ -13,11 +13,6 @@ return {
 		},
 	},
 
-	-- Show the hints right away. <leader>uh still turns them off for one file
-	on_attach = function(_, bufnr)
-		vim.lsp.inlay_hint.enable(true, { bufnr = bufnr })
-	end,
-
 	handlers = {
 		-- Fix PHPantom incremental sync: also refresh the buffers that Neovim's handler skips.
 		-- TODO: check if this is still needed after updating PHPantom, since _refresh is private
